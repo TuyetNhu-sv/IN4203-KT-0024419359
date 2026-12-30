@@ -4,12 +4,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, space } from '../theme';
 
 interface BottomBarProps {
-  active: 'home' | 'bookings';
+  active: 'home' | 'favorites' | 'bookings';
+  favoriteCount: number;
   bookingCount: number;
-  onSelect: (tab: 'home' | 'bookings') => void;
+  onSelect: (tab: 'home' | 'favorites' | 'bookings') => void;
 }
 
-export default function BottomBar({ active, bookingCount, onSelect }: BottomBarProps) {
+export default function BottomBar({
+  active,
+  favoriteCount,
+  bookingCount,
+  onSelect,
+}: BottomBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -17,6 +23,13 @@ export default function BottomBar({ active, bookingCount, onSelect }: BottomBarP
       <Pressable style={styles.tab} onPress={() => onSelect('home')}>
         <Text style={[styles.icon, active === 'home' && styles.activeText]}>🏠</Text>
         <Text style={[styles.label, active === 'home' && styles.activeText]}>Danh sách</Text>
+      </Pressable>
+
+      <Pressable style={styles.tab} onPress={() => onSelect('favorites')}>
+        <Text style={[styles.icon, active === 'favorites' && styles.activeHeart]}>♥</Text>
+        <Text style={[styles.label, active === 'favorites' && styles.activeText]}>
+          Yêu thích{favoriteCount > 0 ? ` (${favoriteCount})` : ''}
+        </Text>
       </Pressable>
 
       <Pressable style={styles.tab} onPress={() => onSelect('bookings')}>
@@ -46,4 +59,5 @@ const styles = StyleSheet.create({
   icon: { fontSize: 20, color: colors.mute },
   label: { fontSize: 12, fontWeight: '600', color: colors.mute },
   activeText: { color: colors.brand },
+  activeHeart: { color: colors.accent },
 });

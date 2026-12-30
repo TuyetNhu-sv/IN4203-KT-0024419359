@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +12,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HomestayCard from '../components/HomestayCard';
 import { fetchHomestays } from '../services/api';
+import { FavoritesContext } from '../utils/favorites';
 import { colors, space } from '../theme';
 import type { Homestay, RootStackParamList } from '../types';
 
@@ -24,8 +25,8 @@ export default function HomeScreen({ navigation }: Props) {
   const [data, setData] = useState<Homestay[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const [likedIds, setLikedIds] = useState<string[]>([]);
   const [snack, setSnack] = useState<Snack | null>(null);
+  const { likedIds, toggleLike, setLiked } = useContext(FavoritesContext);
 
   useEffect(() => {
     fetchHomestays().then((list) => {
@@ -46,23 +47,15 @@ export default function HomeScreen({ navigation }: Props) {
     ? data.filter((item) => item.name.toLowerCase().includes(q))
     : data;
 
-  const toggleLike = (item: Homestay) => {
+  const onToggleLike = (item: Homestay) => {
     const wasLiked = likedIds.includes(item.id);
-    setLikedIds(
-      wasLiked
-        ? likedIds.filter((x) => x !== item.id)
-        : [...likedIds, item.id]
-    );
+    toggleLike(item.id);
     setSnack({ id: item.id, name: item.name, liked: !wasLiked });
   };
 
   const undoLike = () => {
     if (!snack) return;
-    setLikedIds(
-      snack.liked
-        ? likedIds.filter((x) => x !== snack.id)
-        : [...likedIds, snack.id]
-    );
+    setLiked(snack.id, !snack.liked);
     setSnack(null);
   };
 
@@ -95,7 +88,7 @@ export default function HomeScreen({ navigation }: Props) {
               homestay={item}
               liked={likedIds.includes(item.id)}
               onPress={() => navigation.navigate('Detail', { homestay: item })}
-              onToggleLike={() => toggleLike(item)}
+              onToggleLike={() => onToggleLike(item)}
             />
           )}
           ListEmptyComponent={
