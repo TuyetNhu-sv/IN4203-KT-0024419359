@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -11,13 +11,14 @@ import {
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, space } from '../theme';
-import { createBookingCode } from '../utils/booking';
+import { BookingsContext, createBookingCode } from '../utils/booking';
 import type { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Booking'>;
 
 export default function BookingScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const { addBooking } = useContext(BookingsContext);
   const { homestay } = route.params;
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -42,7 +43,16 @@ export default function BookingScreen({ route, navigation }: Props) {
   }, [navigation]);
 
   const handleConfirm = () => {
-    setBookingCode(createBookingCode());
+    const code = createBookingCode();
+    addBooking({
+      code,
+      homestayName: homestay.name,
+      price: homestay.price,
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      breakfast,
+    });
+    setBookingCode(code);
     setShowConfirm(false);
   };
 
