@@ -1,8 +1,8 @@
 # IN4203 - Kiểm tra thực hành - Đề số 01
 
-- Họ và tên:
-- MSSV:
-- Lớp:
+- Họ và tên: La Thị Tuyết Như
+- MSSV: 0024419359
+- Lớp: ĐHCNTT24E-IT
 
 ## Phần 1. Chức năng đã làm
 
